@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>TMK</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --mur: #121212; --mur-clair: #262626; --encre: #f2f2f2; --doux: #adadad;
+  --coque: #d3122a; --coque-ombre: #7f0a18; --accent: #d3122a; --accent-fonce: #b00e22;
+  --ecran: #0a0a0a; --gris: #2b2b2b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--mur); color: var(--encre);
+  font: 400 1rem/1.5 "Bricolage Grotesque", system-ui, sans-serif; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+.page { max-width: 1160px; margin: auto; padding: 24px 20px 64px; }
+h1, h2, h3, p { margin: 0; }
+
+header { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+header p { color: var(--doux); max-width: 52ch; margin-top: 6px; }
+.abo { background: var(--accent); color: #fff; padding: 13px 24px; border-radius: 10px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.abo:hover { background: var(--accent-fonce); }
+
+/* Télé + télécommande */
+.salon { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 28px; align-items: center; }
+.tele { background: var(--coque); padding: 22px; border-radius: 30px; box-shadow: inset 0 -10px 0 var(--coque-ombre); padding-bottom: 32px; }
+.ecran { position: relative; aspect-ratio: 16/9; overflow: hidden; border-radius: 16px; background: var(--ecran); color: #fff; }
+.ecran > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+[hidden] { display: none !important; }
+#neige { pointer-events: none; image-rendering: pixelated; }
+#affiche { padding: 0; background: none; color: #fff; text-align: left; }
+#affiche:focus-visible { outline: 4px solid #fff; outline-offset: -8px; }
+.visuel { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.infos { position: absolute; inset: auto 0 0; padding: 70px 26px 22px; background: linear-gradient(transparent, #0a0a0aee 55%); }
+.infos strong { display: block; font-size: clamp(1.15rem, 3vw, 2rem); line-height: 1.15; font-weight: 800; }
+.lecture { position: absolute; top: 40%; left: 50%; translate: -50% -50%; width: 82px; height: 82px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; transition: scale .15s; }
+.lecture::after { content: ""; margin-left: 6px; border: solid transparent; border-width: 15px 0 15px 25px; border-left-color: var(--encre); }
+#affiche:hover .lecture { scale: 1.1; }
+#message { display: grid; place-content: center; text-align: center; padding: 24px; background: var(--ecran); }
+
+.telecommande { background: var(--gris); color: #fff; border-radius: 26px; padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.canal { grid-column: 1/-1; background: var(--mur); color: var(--encre); border-radius: 10px; text-align: center; font-size: 2.2rem; font-weight: 800; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.telecommande button { min-height: 50px; border: 0; border-radius: 12px; background: #474747; color: #fff; font-weight: 600; }
+.telecommande button:hover { background: #5c5c5c; }
+.telecommande button:active { transform: translateY(2px); }
+.telecommande button:focus-visible { outline-color: #fff; }
+.telecommande .large { grid-column: 1/-1; }
+.telecommande #hasard { background: var(--accent); color: var(--encre); }
+.telecommande #hasard:hover { background: var(--accent-fonce); }
+.aide { margin-top: 14px; color: var(--doux); font-size: .92rem; }
+
+/* Programme */
+.programme { margin-top: 64px; }
+h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); font-weight: 800; letter-spacing: -.015em; }
+.outils { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 24px; }
+.outils input { flex: 1 1 220px; min-width: 0; border: 2px solid var(--encre); border-radius: 10px; background: var(--mur-clair); padding: 9px 14px; }
+.outils input::placeholder { color: var(--doux); }
+#filtres { display: flex; flex-wrap: wrap; gap: 8px; }
+#filtres button { border: 2px solid var(--encre); background: none; border-radius: 10px; padding: 9px 15px; font-weight: 600; }
+#filtres button:hover { background: var(--mur-clair); }
+#filtres button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+#grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 24px 20px; list-style: none; margin: 0; padding: 0; }
+#grille li { position: relative; max-width: 550px; }
+.carte { width: 100%; padding: 0; border: 0; background: none; text-align: left; display: block; }
+.vignette { display: block; position: relative; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; margin-bottom: 10px; transition: transform .18s; }
+.carte:hover .vignette { transform: translateY(-4px); }
+.carte[aria-current=true] .vignette { outline: 4px solid var(--coque); outline-offset: 3px; }
+.carte h3 { font-size: 1.1rem; line-height: 1.3; font-weight: 600; }
+.carte small { color: var(--doux); font-size: .92rem; }
+.coeur { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--mur-clair); font-size: 1.35rem; line-height: 1; }
+.coeur[aria-pressed=true] { color: #ff5a6b; }
+#vide { padding: 28px 0; color: var(--doux); }
+
+@media (max-width: 760px) {
+  .salon { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .tele { padding: 12px 12px 20px; border-radius: 22px; }
+  .lecture { width: 60px; height: 60px; }
+  .infos { padding: 40px 16px 14px; }
+  .aide { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div><h1 id="nom"></h1><p><strong id="pseudo"></strong></p><p id="description"></p></div>
+    <a class="abo" id="abonner" target="_blank" rel="noopener">S’abonner sur YouTube</a>
+  </header>
+
+  <main>
+    <section class="salon" aria-label="Lecteur">
+      <div class="tele">
+        <div class="ecran">
+          <button id="affiche">
+            <span class="visuel" id="visuel"></span>
+            <span class="lecture"></span>
+            <span class="infos"><strong id="titre"></strong><span id="details"></span></span>
+          </button>
+          <div id="lecteur" hidden></div>
+          <div id="message" hidden></div>
+          <canvas id="neige" width="160" height="90" hidden></canvas>
+        </div>
+      </div>
+      <div class="telecommande" role="group" aria-label="Télécommande">
+        <div class="canal" id="canal" aria-live="polite"></div>
+        <button id="prec" aria-label="Morceau précédent">◀</button>
+        <button id="suiv" aria-label="Morceau suivant">▶</button>
+        <button class="large" id="hasard">Au hasard</button>
+        <button class="large" id="favori"></button>
+      </div>
+    </section>
+    <p class="aide">Au clavier : flèches gauche et droite pour zapper, chiffres pour choisir un morceau.</p>
+
+    <section class="programme">
+      <h2>Les morceaux</h2>
+      <div class="outils">
+        <input id="recherche" type="search" placeholder="Chercher un morceau" aria-label="Chercher un morceau">
+        <div id="filtres"></div>
+      </div>
+      <ul id="grille"></ul>
+      <p id="vide" role="status" hidden></p>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   À PERSONNALISER : c'est la seule partie à modifier.
+   L'ID d'une vidéo est la partie après "v=" dans son adresse :
+   https://www.youtube.com/watch?v=XXXXXXXXXXX
+   ============================================================ */
+const CHAINE = {
+  nom: "TMK",
+  pseudo: "TMK.goat",
+  lien: "https://www.youtube.com/@tmk-goat",
+  description: "Allume la télé, choisis un morceau et monte le son.",
+};
+// "duree" est facultative, par exemple : duree: "3:12"
+const VIDEOS = [
+  { id: "bQJBBb-DEvg", titre: "PlusPossible", categorie: "Musique" },
+  { id: "dAI0hGd0jQw", titre: "SENTI-MENTAL", categorie: "Musique" },
+];
+/* ============================================================ */
+
+const $ = id => document.getElementById(id);
+const COULEURS = [["#2e2e2e","#474747"], ["#7f0a18","#b00e22"], ["#4a4a4a","#6b6b6b"], ["#1c1c1c","#7f0a18"]];
+const categories = [...new Set(VIDEOS.map(v => v.categorie))];
+const sansMouvement = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cle = v => v.id || v.titre;
+let actuel = 0, filtre = "Tout", minuteur;
+let favoris = new Set();
+try { favoris = new Set(JSON.parse(localStorage.getItem("favoris")) || []); } catch {}
+
+$("nom").textContent = document.title = CHAINE.nom;
+$("pseudo").textContent = CHAINE.pseudo;
+$("description").textContent = CHAINE.description;
+$("abonner").href = `${CHAINE.lien}?sub_confirmation=1`;
+
+// Miniature YouTube, ou motif coloré tant que l'ID est vide
+function fond(v) {
+  const [a, b] = COULEURS[categories.indexOf(v.categorie) % COULEURS.length];
+  return v.id
+    ? `url("https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg") center/cover, ${a}`
+    : `repeating-radial-gradient(circle at ${20 + VIDEOS.indexOf(v) * 37 % 70}% 110%, ${a} 0 28px, ${b} 28px 56px)`;
+}
+
+function neige() {
+  if (sansMouvement) return;
+  const c = $("neige"), ctx = c.getContext("2d"), img = ctx.createImageData(160, 90);
+  const fin = performance.now() + 320;
+  c.hidden = false;
+  cancelAnimationFrame(minuteur);
+  (function image() {
+    for (let i = 0; i < img.data.length; i += 4) {
+      img.data[i] = img.data[i+1] = img.data[i+2] = Math.random() * 230;
+      img.data[i+3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    if (performance.now() < fin) minuteur = requestAnimationFrame(image);
+    else c.hidden = true;
+  })();
+}
+
+function zapper(i, effet = true) {
+  actuel = (i + VIDEOS.length) % VIDEOS.length;
+  const v = VIDEOS[actuel];
+  $("lecteur").replaceChildren();
+  $("lecteur").hidden = $("message").hidden = true;
+  $("affiche").hidden = false;
+  $("visuel").style.background = fond(v);
+  $("titre").textContent = v.titre;
+  $("details").textContent = [v.categorie, v.duree].filter(Boolean).join(", ");
+  $("affiche").setAttribute("aria-label", `Lire : ${v.titre}`);
+  $("canal").textContent = String(actuel + 1).padStart(2, "0");
+  document.querySelectorAll(".carte").forEach(c => c.setAttribute("aria-current", +c.dataset.i === actuel));
+  majFavori();
+  if (effet) neige();
+}
+
+function lire() {
+  const v = VIDEOS[actuel];
+  if (!v.id) {
+    $("affiche").hidden = true;
+    $("message").hidden = false;
+    $("message").textContent = "Vidéo d’exemple : ajoute son ID YouTube dans la liste VIDEOS du code pour la lire ici.";
+    return;
+  }
+  // YouTube refuse la lecture intégrée depuis un fichier local : on ouvre son site
+  if (location.protocol === "file:") {
+    window.open(`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`, "_blank", "noopener");
+    return;
+  }
+  const f = document.createElement("iframe");
+  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?autoplay=1&rel=0`;
+  f.title = v.titre;
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.style.cssText = "width:100%;height:100%;border:0";
+  $("lecteur").replaceChildren(f);
+  $("affiche").hidden = true;
+  $("lecteur").hidden = false;
+}
+
+function majFavori() {
+  const oui = favoris.has(cle(VIDEOS[actuel]));
+  $("favori").textContent = oui ? "♥ En favori" : "♡ Favori";
+  $("favori").setAttribute("aria-pressed", oui);
+}
+function basculerFavori(v) {
+  favoris.has(cle(v)) ? favoris.delete(cle(v)) : favoris.add(cle(v));
+  try { localStorage.setItem("favoris", JSON.stringify([...favoris])); } catch {}
+  majFavori();
+  afficherGrille();
+}
+
+const simplifier = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+function afficherGrille() {
+  const q = simplifier($("recherche").value.trim());
+  const liste = VIDEOS.filter(v =>
+    (filtre === "Tout" || (filtre === "Favoris" ? favoris.has(cle(v)) : v.categorie === filtre)) &&
+    simplifier(v.titre + " " + v.categorie).includes(q));
+  $("grille").replaceChildren(...liste.map(v => {
+    const i = VIDEOS.indexOf(v), li = document.createElement("li");
+    li.innerHTML = `<button class="carte"><span class="vignette"></span><h3></h3><small></small></button><button class="coeur"></button>`;
+    const [carte, coeur] = li.children;
+    carte.dataset.i = i;
+    carte.setAttribute("aria-current", i === actuel);
+    carte.querySelector(".vignette").style.background = fond(v);
+    carte.querySelector("h3").textContent = v.titre;
+    carte.querySelector("small").textContent = [v.categorie, v.duree].filter(Boolean).join(", ");
+    carte.onclick = () => {
+      zapper(i);
+      document.querySelector(".tele").scrollIntoView({ behavior: sansMouvement ? "auto" : "smooth", block: "center" });
+    };
+    const oui = favoris.has(cle(v));
+    coeur.textContent = oui ? "♥" : "♡";
+    coeur.setAttribute("aria-pressed", oui);
+    coeur.setAttribute("aria-label", `Favori : ${v.titre}`);
+    coeur.onclick = () => {
+      basculerFavori(v);
+      document.querySelector(`.carte[data-i="${i}"] + .coeur`)?.focus();
+    };
+    return li;
+  }));
+  $("vide").hidden = liste.length > 0;
+  $("vide").textContent = filtre === "Favoris" && !q
+    ? "Aucun favori pour l’instant. Touche le cœur d’un morceau pour le garder ici."
+    : "Aucun morceau trouvé. Essaie un autre mot ou une autre catégorie.";
+}
+
+$("filtres").append(...["Tout", ...(categories.length > 1 ? categories : []), "Favoris"].map(nom => {
+  const b = document.createElement("button");
+  b.textContent = nom;
+  b.setAttribute("aria-pressed", nom === filtre);
+  b.onclick = () => {
+    filtre = nom;
+    [...$("filtres").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+    afficherGrille();
+  };
+  return b;
+}));
+
+$("recherche").hidden = VIDEOS.length < 5; // inutile avec peu de morceaux
+$("affiche").onclick = lire;
+$("prec").onclick = () => zapper(actuel - 1);
+$("suiv").onclick = () => zapper(actuel + 1);
+$("hasard").onclick = () => zapper(actuel + 1 + Math.floor(Math.random() * Math.max(1, VIDEOS.length - 1)));
+$("favori").onclick = () => basculerFavori(VIDEOS[actuel]);
+$("recherche").oninput = afficherGrille;
+addEventListener("keydown", e => {
+  if (e.target.matches("input") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "ArrowLeft") zapper(actuel - 1);
+  else if (e.key === "ArrowRight") zapper(actuel + 1);
+  else if (/^[1-9]$/.test(e.key) && VIDEOS[e.key - 1]) zapper(e.key - 1);
+});
+
+afficherGrille();
+zapper(0, false);
+</script>
+</body>
+</html>
